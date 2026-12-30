@@ -1,0 +1,36 @@
+{
+  "fxUpdated": "30 ธ.ค. 2026 เวลา 10:29 น. (03:29 UTC)",
+  "pricesUpdated": "30 ธ.ค. 2026 เวลา 11:01 น. (04:01 UTC)",
+  "fx": {
+    "AFR": { "sale": 22.00, "buy": 15.63, "gap": "29.0%", "mint": 10.00 },
+    "ASI": { "sale": 28.19, "buy": 27.12, "gap": "3.8%",  "mint": 10.00 },
+    "EUC": { "sale": 12.33, "buy": 12.11, "gap": "1.8%",  "mint": 10.00 },
+    "NAM": { "sale": 29.99, "buy": 27.45, "gap": "8.5%",  "mint": 10.00 },
+    "OCE": { "sale": 28.00, "buy": 0.01,  "gap": "100.0%","mint": 10.00 },
+    "SAM": { "sale": 14.44, "buy": 13.96, "gap": "3.3%",  "mint": 10.00 }
+  },
+  "prices": {
+    "grain": 0.05,
+    "iron": 0.05,
+    "oil": 0.05,
+    "timber": 0.05,
+    "cotton": 0.06,
+    "coal": 0.06,
+    "copper": 0.06,
+    "food_t1": 0.45,
+    "food_t2": 0.95,
+    "food_t3": 1.75,
+    "food_t4": 5.39,
+    "food_t5": 4.83,
+    "weapons_t1": 0.55,
+    "weapons_t2": 1.08,
+    "weapons_t3": 1.69,
+    "weapons_t4": 3.42,
+    "weapons_t5": 5.05,
+    "tickets_t1": 1.08,
+    "tickets_t2": 2.39,
+    "tickets_t3": 5.44,
+    "tickets_t4": 8.34,
+    "tickets_t5": 12.98
+  }
+}

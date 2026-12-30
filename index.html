@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parlamentum — ศูนย์คำนวณบริษัท & ตลาดโลก (v4 Pro)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b10;
+      --panel: #101622;
+      --panel-2: #151d2c;
+      --border: #233047;
+      --gold: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Thai", "Inter", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at top right, rgba(234, 179, 8, 0.08), transparent 42%),
+        radial-gradient(ellipse at top left, rgba(56, 189, 248, 0.05), transparent 36%),
+        var(--bg);
+      color: #f1f5f9;
+      margin: 0;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(21, 29, 44, 0.92), rgba(16, 22, 34, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    .inp {
+      width: 100%;
+      background: #0b1019;
+      border: 1px solid #2b3850;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .inp:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.22);
+    }
+    .inp-sm { padding: 6.5px 9px; font-size: 12.5px; border-radius: 9px; }
+    .lbl {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .sub-lbl {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+    .chip {
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: #475569; }
+    .chip.active {
+      background: rgba(234, 179, 8, 0.18);
+      border-color: #eab308;
+      color: #fde047;
+    }
+    .co-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #0c121d;
+      border: 1px solid #233047;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .co-card:hover {
+      background: #131c2c;
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+    .co-card.active {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.05));
+      border-color: #eab308;
+      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25), 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .verdict-profit {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.04));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .verdict-warn {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.04));
+      border: 1px solid rgba(234, 179, 8, 0.5);
+    }
+    .verdict-loss {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(244, 63, 94, 0.04));
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .fx-row { cursor: pointer; transition: background 0.12s ease; }
+    .fx-row:hover { background: rgba(234, 179, 8, 0.08); }
+    .fx-row.active { background: rgba(234, 179, 8, 0.15); }
+    input[type="range"] { accent-color: #eab308; }
+    .step-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #1a2436; border: 1px solid #334155;
+      color: #f8fafc; font-weight: 800; font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.12s ease;
+      flex-shrink: 0;
+    }
+    .step-btn:hover { background: #293852; }
+    .mult-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: #0b1019;
+      border: 1px solid #26334a;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .cat-seg {
+      display: inline-flex;
+      background: #0a0f18;
+      border: 1px solid #233047;
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .cat-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      border: 1px solid transparent;
+    }
+    .cat-btn:hover { color: #e2e8f0; }
+    .cat-btn.active {
+      background: #1c273a;
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-5 py-5 md:py-7">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase text-amber-400 mb-1">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Parlamentum • ศูนย์คำนวณบริษัท & ตลาดโลก (สูตรยืนยัน Barjavel Apps)
+        </div>
+        <h1 class="text-xl md:text-2xl font-extrabold text-white leading-tight tracking-tight">
+          คำนวณกำไรบริษัท • เลเวล & Tier • ค่าเงิน 6 ทวีป
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">
+          ข้อมูลราคาล่าสุด <span id="snapshotLabel" class="text-amber-300 font-semibold">30 ธ.ค. 2026 เวลา 11:01 น. (04:01 UTC)</span>
+          <span class="mx-1.5 text-slate-600">•</span>
+          Raw +1%/Lv | โรงงาน +2%/Lv
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenPrices" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-300 transition">
+          อัปเดตราคาตลาด/ค่าเงิน
+        </button>
+        <button id="btnReset" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          รีเซ็ต
+        </button>
+        <button id="btnCopySummary" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm">
+          คัดลอกผลสรุป
+        </button>
+      </div>
+    </header>
+
+    <!-- LIVE FX & TIMESTAMP STATUS BAR -->
+    <section class="mb-4 px-3.5 py-3 rounded-2xl bg-slate-900/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs tabular-nums">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span class="whitespace-nowrap">เรทปัจจุบัน:</span>
+          <strong id="fxLiveBadge" class="text-amber-300 whitespace-nowrap">1 ทอง = 27.12 ASI</strong>
+          <span id="fxLiveSpread" class="text-slate-400 text-[11px] whitespace-nowrap">(ขายทอง 27.12 / ซื้อทอง 28.19)</span>
+        </div>
+        <div class="text-slate-400 text-[11px] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span>อัปเดตค่าเงิน: <span id="fxUpdatedLabel" class="text-slate-200 font-medium">30 ธ.ค. 2026 เวลา 10:29 น. (03:29 UTC)</span></span>
+          <span id="syncStatusPill" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">ข้อมูลฝังในไฟล์</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button id="btnRefreshMarket" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[11px] transition whitespace-nowrap">
+          รีเฟรชข้อมูล
+        </button>
+        <button id="btnQuickEditFx" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-semibold text-[11px] transition whitespace-nowrap">
+          ปรับเรทค่าเงิน/ราคาตลาด
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. CLEAN CATEGORIZED COMPANY PICKER -->
+    <section class="card p-4 md:p-5 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3.5">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 text-[11px] font-extrabold inline-flex items-center justify-center">1</span>
+            เลือกบริษัทที่จะเปิด
+          </h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">จัดหมวดเรียบร้อย • กดเลือกแล้วเติมสูตรวัตถุดิบ, ตัวคูณ Tier และราคาตลาดให้อัตโนมัติ</p>
+        </div>
+        <div class="cat-seg" role="tablist" aria-label="หมวดบริษัท">
+          <button type="button" data-cat="all" class="cat-btn active">ทั้งหมด (22)</button>
+          <button type="button" data-cat="raw" class="cat-btn">วัตถุดิบ (7)</button>
+          <button type="button" data-cat="food" class="cat-btn">อาหาร (5)</button>
+          <button type="button" data-cat="weapons" class="cat-btn">อาวุธ (5)</button>
+          <button type="button" data-cat="tickets" class="cat-btn">ตั๋ว (5)</button>
+        </div>
+      </div>
+
+      <!-- Structured category sections -->
+      <div id="companySections" class="space-y-3.5"></div>
+
+      <!-- Active company summary bar -->
+      <div id="companyNoteBar" class="mt-3.5 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+        <span id="companyNote" class="text-slate-300"></span>
+        <span id="companyRecipeBadge" class="font-semibold text-amber-300 tabular-nums"></span>
+      </div>
+    </section>
+
+    <!-- 2. INSTANT VERDICT + OVERPRICED ALERT -->
+    <section id="verdictCard" class="rounded-2xl p-4 md:p-5 mb-4 verdict-profit transition-all">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="statusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold">คุ้ม — เปิดได้เลย</span>
+            <span id="statusSub" class="text-xs text-slate-200 font-semibold tabular-nums"></span>
+          </div>
+          <p id="verdictAdvice" class="text-sm md:text-base font-bold text-white leading-snug"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 shrink-0 text-center tabular-nums">
+          <div class="px-3 py-2.5 rounded-xl bg-black/30 border border-white/10">
+            <div class="text-[10px] text-slate-300">กำไรสุทธิ/กะ</div>
+            <div id="kpiNetGold" class="text-base md:text-lg font-extrabold text-white mt-0.5">0.00 g</div>
+            <div id="kpiNetCurr" class="text-[10px] text-slate-400">0.00 ASI</div>
+          </div>
+          <div class="px-3 py-2.5 rounded-xl bg-black/30 border border-white/10">
+            <div class="text-[10px] text-slate-300">เพดานคุ้มทุน</div>
+            <div id="kpiBeWage" class="text-base md:text-lg font-extrabold text-amber-300 mt-0.5">0.00</div>
+            <div id="kpiBeUnit" class="text-[10px] text-slate-400">ASI/10E</div>
+          </div>
+          <div class="px-3 py-2.5 rounded-xl bg-black/30 border border-white/10">
+            <div class="text-[10px] text-slate-300">ค่าแรงแนะนำ</div>
+            <div id="kpiRecWage" class="text-base md:text-lg font-extrabold text-emerald-300 mt-0.5">0.00</div>
+            <div id="kpiRecNote" class="text-[10px] text-slate-400">เป้า 25%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Price Warning Alert -->
+      <div id="priceAlert" class="hidden mt-3.5 p-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-100 text-xs leading-relaxed"></div>
+    </section>
+
+    <!-- 3. MAIN CONTROLS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+      <!-- Left: Energy, Wages & Profit Margin -->
+      <section class="lg:col-span-7 card p-4 md:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 text-[11px] font-extrabold inline-flex items-center justify-center">2</span>
+            พลังงานพนักงาน & เป้ากำไร
+          </h2>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700 hover:border-slate-500 transition">
+            <input id="isSelfWork" type="checkbox" class="rounded accent-amber-500" />
+            ทำเอง (0 ค่าแรง)
+          </label>
+        </div>
+
+        <!-- Energy quick buttons -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="lbl !mb-0" for="shiftEnergy">พลังงานพนักงานต่อกะ</label>
+            <span class="text-xs text-amber-300 font-bold tabular-nums" id="energyBadge">100 หน่วย</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <button type="button" data-energy="100" class="chip active px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200">100</button>
+            <button type="button" data-energy="150" class="chip px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200">150</button>
+            <button type="button" data-energy="200" class="chip px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200">200</button>
+            <button type="button" data-energy="210" class="chip px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200">210</button>
+            <button type="button" data-energy="300" class="chip px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-200">300</button>
+            <input id="shiftEnergy" type="number" min="10" max="50000" step="10" class="inp inp-sm tabular-nums !w-24" value="100" />
+          </div>
+          <!-- Auto Payout Preview -->
+          <div class="grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/90">
+            <div>
+              <div class="text-slate-400">พนักงาน 100E ได้</div>
+              <div id="pay100" class="font-bold text-slate-100 mt-0.5">0.00 ASI</div>
+            </div>
+            <div class="border-x border-slate-800/80">
+              <div class="text-slate-400">พนักงาน 200E ได้</div>
+              <div id="pay200" class="font-bold text-slate-100 mt-0.5">0.00 ASI</div>
+            </div>
+            <div>
+              <div class="text-slate-400">รวมค่าจ้าง (<span id="empCountLabel">1</span> คน)</div>
+              <div id="payTotalEmp" class="font-bold text-amber-300 mt-0.5">0.00 ASI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currency, FX Rate, Wage & Employees -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="sub-lbl" for="currency">สกุลเงินที่จ่าย</label>
+            <select id="currency" class="inp inp-sm">
+              <option value="ASI">ASI</option>
+              <option value="EUC">EUC</option>
+              <option value="NAM">NAM</option>
+              <option value="SAM">SAM</option>
+              <option value="AFR">AFR</option>
+              <option value="OCE">OCE</option>
+            </select>
+          </div>
+          <div>
+            <label class="sub-lbl" for="fxRate">เรทเงิน / 1 ทอง</label>
+            <input id="fxRate" type="number" min="0.01" step="0.01" class="inp inp-sm tabular-nums text-amber-300 font-semibold" value="27.12" />
+          </div>
+          <div>
+            <label class="sub-lbl" for="baseWage">ค่าแรงพื้นฐาน / 10E</label>
+            <input id="baseWage" type="number" min="0" step="0.1" class="inp inp-sm tabular-nums" value="3.00" />
+          </div>
+          <div>
+            <label class="sub-lbl" for="employeeCount">จำนวนพนักงาน (คน)</label>
+            <input id="employeeCount" type="number" min="1" max="500" step="1" class="inp inp-sm tabular-nums" value="1" />
+          </div>
+        </div>
+
+        <!-- Visible Tax Controls (Import & Export Tax) -->
+        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/90 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">ภาษีนำเข้า & ภาษีส่งออก/ขาย (%)</span>
+            <span id="taxImpactHint" class="text-[10.5px] text-slate-400 tabular-nums">นำเข้า 0% • ส่งออก 0%</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="sub-lbl" for="importTaxPct">ภาษีนำเข้าวัตถุดิบ (%)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="importTaxPct" type="number" min="0" max="100" step="1" class="inp inp-sm tabular-nums" value="0" />
+                <div class="hidden sm:flex gap-1 shrink-0">
+                  <button type="button" data-imptax="0" class="chip px-2 py-1 rounded-md text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300">0</button>
+                  <button type="button" data-imptax="5" class="chip px-2 py-1 rounded-md text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300">5</button>
+                  <button type="button" data-imptax="10" class="chip px-2 py-1 rounded-md text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300">10</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="sub-lbl" for="exportTaxPct">ภาษีส่งออก / ขาย (%)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="exportTaxPct" type="number" min="0" max="99" step="1" class="inp inp-sm tabular-nums" value="0" />
+                <div class="hidden sm:flex gap-1 shrink-0">
+                  <button type="button" data-exptax="0" class="chip px-2 py-1 rounded-md text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300">0</button>
+                  <button type="button" data-exptax="5" class="chip px-2 py-1 rounded-md text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300">5</button>
+                  <button type="button" data-exptax="10" class="chip px-2 py-1 rounded-md text-[10px] font-bold border border-slate-700 bg-slate-900 text-slate-300">10</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Profit Margin Slider -->
+        <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/90">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="lbl !mb-0" for="targetMarginPct">ปรับเป้ากำไรที่ต้องการ (%)</label>
+            <span id="marginValLabel" class="text-sm font-extrabold text-amber-300 tabular-nums">25%</span>
+          </div>
+          <input id="targetMarginPct" type="range" min="0" max="80" step="1" value="25" class="w-full cursor-pointer" />
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] tabular-nums">
+            <span class="text-slate-300">
+              ต้องขายขั้นต่ำ (รวมภาษีส่งออก): <strong id="reqSellGold" class="text-white">0.000 g</strong>
+              <span class="text-slate-400">(ตลาดโลก <strong id="mktSellGold" class="text-amber-300">0.00 g</strong>)</span>
+            </span>
+            <button id="btnApplyRecWage" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-semibold transition">
+              ตั้งค่าแรงแนะนำอัตโนมัติ
+            </button>
+          </div>
+        </div>
+
+        <!-- Eco Bonus Warning -->
+        <div id="ecoWarning" class="hidden p-2.5 rounded-xl text-xs bg-amber-500/15 border border-amber-500/40 text-amber-200 leading-relaxed">
+          <b>เตือน:</b> ช่อง <b>+ ต่อแต้ม ECO</b> คิดเป็นเงินสดบวกตรงๆ ต่อแต้มต่อ 10E (ไม่ใช่ %) — คนงาน ECO <span id="warnEcoVal">40</span> จะได้รับเพิ่มอีก <b id="warnExtraWage">0</b> <span id="warnCurr">ASI</span>/10E
+        </div>
+      </section>
+
+      <!-- Right: Company Level, Production Multipliers & Country Buffs -->
+      <section class="lg:col-span-5 card p-4 md:p-5 space-y-3.5">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 text-[11px] font-extrabold inline-flex items-center justify-center">3</span>
+          เลเวลบริษัท & บัฟผลผลิต
+        </h2>
+
+        <!-- Company Level +/- -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="sub-lbl !mb-0" for="companyLevel">เลเวลบริษัท (เพิ่มจำนวนผลผลิตจริง!)</label>
+            <span id="lvBonusBadge" class="text-[11px] font-bold text-emerald-300 tabular-nums">+0% (×1.00)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnLvMinus" class="step-btn" aria-label="ลดเลเวล">−</button>
+            <input id="companyLevel" type="number" min="1" max="100" step="1" class="inp inp-sm text-center font-extrabold tabular-nums text-amber-300" value="1" />
+            <button type="button" id="btnLvPlus" class="step-btn" aria-label="เพิ่มเลเวล">+</button>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 tabular-nums">
+            <span id="lvRuleHint">เหมือง +1%/Lv • โรงงาน +2%/Lv</span>
+            <span>เพดานคลัง: <strong id="kpiCeiling" class="text-slate-200">2,000</strong></span>
+          </div>
+        </div>
+
+        <!-- Regional / Deposit Buff -->
+        <div id="depositWrap" class="pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between mb-1">
+            <label class="sub-lbl !mb-0" for="depositBuffPct">บัฟแหล่งแร่ / พื้นที่ (เฉพาะวัตถุดิบ)</label>
+            <span id="depositValLabel" class="text-xs font-bold text-emerald-300 tabular-nums">+0%</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-dep="0" class="chip active px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-200">0%</button>
+            <button type="button" data-dep="10" class="chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-200">+10%</button>
+            <button type="button" data-dep="20" class="chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-200">+20%</button>
+            <button type="button" data-dep="30" class="chip px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700 bg-slate-900 text-slate-200">+30%</button>
+            <input id="depositBuffPct" type="number" min="0" max="200" step="1" class="inp inp-sm tabular-nums !w-20" value="0" />
+          </div>
+          <p id="depositFactoryNote" class="hidden text-[10.5px] text-amber-300/90 mt-1">
+            โรงงานไม่ได้รับบัฟแหล่งแร่ (Barjavel: Deposit ใช้เฉพาะ Extraction site)
+          </p>
+        </div>
+
+        <!-- Country / Building Buffs -->
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="sub-lbl" for="crownBuff">Crown ประจำวัน</label>
+              <select id="crownBuff" class="inp inp-sm">
+                <option value="1.0">ไม่มี (×1.0)</option>
+                <option value="1.1">N°3 (×1.1)</option>
+                <option value="1.2">N°2 (×1.2)</option>
+                <option value="1.3">N°1 (×1.3)</option>
+              </select>
+            </div>
+            <div>
+              <label class="sub-lbl" for="workshopPct">Mobile Workshop (%)</label>
+              <input id="workshopPct" type="number" min="0" max="10" step="1" class="inp inp-sm tabular-nums" value="0" />
+            </div>
+            <div>
+              <label class="sub-lbl" for="cityBuffPct">อุตสาหกรรม/ไฟฟ้า/เมือง (%)</label>
+              <input id="cityBuffPct" type="number" min="0" max="300" step="5" class="inp inp-sm tabular-nums" value="0" />
+            </div>
+            <div class="flex flex-col justify-end gap-1 pb-0.5">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer">
+                <input id="isSocialism" type="checkbox" class="rounded accent-amber-500" />
+                Socialism (+15%)
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-300 cursor-pointer">
+                <input id="isCapitalLost" type="checkbox" class="rounded accent-rose-500" />
+                เสียเมืองหลวง (−10%)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Multiplier Breakdown + Yield readout -->
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs tabular-nums space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-slate-400 text-[11px]">ยอดผลิตต่อ 10E (สุทธิ)</div>
+              <div id="yieldReadout" class="text-lg font-extrabold text-white mt-0.5 leading-tight">0.00 ชิ้น</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+                <input id="useManualYield" type="checkbox" class="rounded accent-amber-500" />
+                กรอกเอง
+              </label>
+              <input id="yieldPer10E" type="number" min="0.01" step="0.01" class="inp inp-sm tabular-nums !w-20 text-right" value="4.34" disabled />
+            </div>
+          </div>
+          <div id="multBreakdown" class="flex flex-wrap gap-1 pt-1.5 border-t border-slate-800/80"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. COST / REVENUE / PROFIT STRIP -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-xs tabular-nums">
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">รายได้สุทธิ (รวมทุกคน)</div>
+        <div id="bdRev" class="text-base font-extrabold text-emerald-300 mt-0.5">0.00 g</div>
+        <div id="bdUnits" class="text-[10px] text-slate-400 mt-0.5">ผลิตได้ 0.0 ชิ้น</div>
+      </div>
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">ต้นทุนวัตถุดิบรวม</div>
+        <div id="bdMat" class="text-base font-extrabold text-amber-300 mt-0.5">0.00 g</div>
+        <div id="bdMatUnit" class="text-[10px] text-slate-400 mt-0.5">0.000 g/ชิ้น</div>
+      </div>
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">ค่าแรงบริษัทรวม</div>
+        <div id="bdWage" class="text-base font-extrabold text-rose-300 mt-0.5">0.00 g</div>
+        <div id="bdWageCurr" class="text-[10px] text-slate-400 mt-0.5">0.00 ASI</div>
+      </div>
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">ROI / กำไร (%)</div>
+        <div id="kpiRoi" class="text-base font-extrabold text-white mt-0.5">0.0%</div>
+        <div id="bdMarginUnit" class="text-[10px] text-slate-400 mt-0.5">ส่วนต่าง 0.000 g/ชิ้น</div>
+      </div>
+    </section>
+
+    <!-- 5. COLLAPSIBLE PRO MODE -->
+    <details id="proPanel" class="card overflow-hidden">
+      <summary class="flex items-center justify-between px-4 md:px-5 py-3.5 cursor-pointer select-none hover:bg-slate-800/40 transition">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider">PRO</span>
+          <span class="text-sm font-bold text-white">โหมดละเอียด (สูตรวัตถุดิบ • ภาษี • สเตตัสคนงาน • กราฟ • ตารางค่าเงิน & ตลาดโลก)</span>
+        </div>
+        <span class="text-xs text-slate-400">เปิด/ปิด</span>
+      </summary>
+
+      <div class="p-4 md:p-5 border-t border-slate-800 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold text-amber-400">สูตรผลิต, Tier & ภาษี</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="sub-lbl" for="companyType">ประเภท</label>
+                <select id="companyType" class="inp inp-sm">
+                  <option value="raw">วัตถุดิบ (×0.9)</option>
+                  <option value="factory">โรงงาน (×1.0)</option>
+                </select>
+              </div>
+              <div>
+                <label class="sub-lbl" for="companyTier">ระดับ Tier (โรงงาน)</label>
+                <select id="companyTier" class="inp inp-sm">
+                  <option value="1">T1 (×1.00)</option>
+                  <option value="2">T2 (×0.80)</option>
+                  <option value="3">T3 (×0.65)</option>
+                  <option value="4">T4 (×0.50)</option>
+                  <option value="5">T5 (×0.40)</option>
+                </select>
+              </div>
+              <div>
+                <label class="sub-lbl" for="sellPriceGold">ราคาขาย/ชิ้น (g)</label>
+                <input id="sellPriceGold" type="number" min="0" step="0.01" class="inp inp-sm tabular-nums" value="0.06" />
+              </div>
+              <div>
+                <label class="sub-lbl" for="inputPerUnit">วัตถุดิบ/ชิ้น</label>
+                <input id="inputPerUnit" type="number" min="0" step="1" class="inp inp-sm tabular-nums" value="0" />
+              </div>
+              <div>
+                <label class="sub-lbl" for="inputPriceGold">ราคาวัตถุดิบ (g)</label>
+                <input id="inputPriceGold" type="number" min="0" step="0.001" class="inp inp-sm tabular-nums" value="0.000" />
+              </div>
+              <div class="col-span-2 text-[10.5px] text-slate-400 pt-1 border-t border-slate-800/80">
+                ปรับ <b>ภาษีนำเข้า/ส่งออก</b> ได้โดยตรงในหัวข้อ 2 ด้านบน
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold text-amber-400">เรทเงิน & โบนัสเศรษฐกิจ</h3>
+            <div>
+              <label class="sub-lbl" for="ecoBonusWage">+ ต่อแต้ม ECO (จ่ายเพิ่มเป็นเงินสด/10E)</label>
+              <input id="ecoBonusWage" type="number" min="0" step="0.1" class="inp inp-sm tabular-nums" value="0.0" />
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" id="btnFxBuy" class="px-2.5 py-1 rounded-lg text-[10.5px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ขายทอง</button>
+              <button type="button" id="btnFxSale" class="px-2.5 py-1 rounded-lg text-[10.5px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ซื้อทอง</button>
+              <button type="button" id="btnFxMint" class="px-2.5 py-1 rounded-lg text-[10.5px] font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">กษาปณ์ 10.0</button>
+            </div>
+            <p class="text-[10.5px] text-slate-400 leading-relaxed pt-1 border-t border-slate-800">
+              ใช้เรทตลาดผู้เล่น (Best Buy) จะแลกทองเป็นเงินสดมาจ่ายค่าแรงคุ้มกว่ากษาปณ์เสมอครับ
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+            <h3 class="text-xs font-bold text-amber-400">สเตตัสคนงาน & โอที</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="sub-lbl" for="workerLevel">Lv</label>
+                <input id="workerLevel" type="number" min="1" max="200" step="1" class="inp inp-sm tabular-nums" value="23" />
+              </div>
+              <div>
+                <label class="sub-lbl" for="workerEdu">EDU</label>
+                <input id="workerEdu" type="number" min="0" max="500" step="1" class="inp inp-sm tabular-nums" value="35" />
+              </div>
+              <div>
+                <label class="sub-lbl" for="workerEco">ECO</label>
+                <input id="workerEco" type="number" min="0" max="500" step="1" class="inp inp-sm tabular-nums" value="40" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="sub-lbl" for="energySpentToday">ใช้แล้ววันนี้ (UTC)</label>
+                <input id="energySpentToday" type="number" min="0" max="100000" step="100" class="inp inp-sm tabular-nums" value="0" />
+              </div>
+              <div class="flex items-end pb-1">
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                  <input id="isPremium" type="checkbox" class="rounded accent-amber-500" />
+                  Premium
+                </label>
+              </div>
+            </div>
+            <div class="text-[10.5px] text-slate-400 tabular-nums pt-1 border-t border-slate-800">
+              ตัวคูณสกิล: <strong id="metaSkill" class="text-slate-200">2.41×</strong> • นับจริงหลังโอที: <strong id="metaEffE" class="text-slate-200">100 E</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+            <h3 class="text-xs font-bold text-slate-200 mb-2">เทียบรายได้ vs ต้นทุนรวม (ทอง)</h3>
+            <div class="relative h-52">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+            <h3 class="text-xs font-bold text-slate-200 mb-2">จุดตัดคุ้มทุนตามค่าแรง/10E</h3>
+            <div class="relative h-52">
+              <canvas id="lineChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- FX + World Market Snapshot Tables -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+            <h3 class="text-xs font-bold text-amber-400 mb-2">ค่าเงิน 6 ทวีป (คลิกแถวเพื่อใช้งาน)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left tabular-nums">
+                <thead class="text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-1.5 pr-2">สกุล</th>
+                    <th class="py-1.5 px-2 text-right">ขายทอง</th>
+                    <th class="py-1.5 px-2 text-right">ซื้อทอง</th>
+                    <th class="py-1.5 pl-2 text-right">ส่วนต่าง</th>
+                  </tr>
+                </thead>
+                <tbody id="fxTableBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800">
+            <h3 class="text-xs font-bold text-amber-400 mb-2">ราคาตลาดโลก & สูตรวัตถุดิบ (คลิกเพื่อโหลดบริษัท)</h3>
+            <div class="overflow-x-auto max-h-60">
+              <table class="w-full text-xs text-left tabular-nums">
+                <thead class="text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950">
+                  <tr>
+                    <th class="py-1.5 pr-2">สินค้า</th>
+                    <th class="py-1.5 px-2 text-right">ราคา (g)</th>
+                    <th class="py-1.5 px-2 text-right">สูตร</th>
+                    <th class="py-1.5 pl-2 text-right">Tier</th>
+                  </tr>
+                </thead>
+                <tbody id="marketTableBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- MODAL: Update World Market Prices & FX Rates -->
+    <div id="priceModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+      <div class="card w-full max-w-2xl max-h-[85vh] overflow-y-auto p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-amber-400">อัปเดตราคาตลาดโลก & ค่าเงิน</h3>
+            <p class="text-[11px] text-slate-400">แก้ตัวเลขตามในเกมได้ทันที (บันทึกลงเบราว์เซอร์อัตโนมัติ)</p>
+          </div>
+          <button id="btnClosePrices" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">ปิด</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h4 class="text-xs font-bold text-slate-200 mb-2">ค่าเงิน 6 ทวีป (ขายทองได้ / ซื้อทอง)</h4>
+            <div id="modalFxInputs" class="space-y-1.5"></div>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-200 mb-2">ราคาตลาดโลก (ทอง/ชิ้น)</h4>
+            <div id="modalPriceInputs" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center gap-1.5">
+            <button id="btnExportJson" type="button" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">ส่งออก market.json</button>
+            <label class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 cursor-pointer">
+              นำเข้า JSON
+              <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnRestoreSnapshot" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200">คืนค่ารอบ 30 ธ.ค.</button>
+            <button id="btnSavePrices" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">บันทึกและคำนวณใหม่</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "parlamentum_company_hub_v4";
+    const SNAPSHOT_TIME = "30 ธ.ค. 2026 เวลา 11:01 น. (04:01 UTC)";
+    const FX_SNAPSHOT_TIME = "30 ธ.ค. 2026 เวลา 10:29 น. (03:29 UTC)";
+
+    // Verified factory tier output multipliers from Barjavel Apps (/poste/?lang=en)
+    const TIER_MULT = { 1: 1.0, 2: 0.8, 3: 0.65, 4: 0.5, 5: 0.4 };
+
+    // Verified live FX snapshot from Barjavel Apps (30 Dec 2026 03:29 UTC)
+    const DEFAULT_FX = {
+      AFR: { sale: 22.00, buy: 15.63, gap: "29.0%", mint: 10.00 },
+      ASI: { sale: 28.19, buy: 27.12, gap: "3.8%",  mint: 10.00 },
+      EUC: { sale: 12.33, buy: 12.11, gap: "1.8%",  mint: 10.00 },
+      NAM: { sale: 29.99, buy: 27.45, gap: "8.5%",  mint: 10.00 },
+      OCE: { sale: 28.00, buy: 0.01,  gap: "100.0%",mint: 10.00 },
+      SAM: { sale: 14.44, buy: 13.96, gap: "3.3%",  mint: 10.00 },
+    };
+
+    // Verified world market prices (30 Dec 2026 04:01 UTC) & recipes (/chaine/?lang=en)
+    const DEFAULT_COMPANIES = [
+      // Raw Materials (Extraction site ×0.9, +1%/Lv)
+      { id: "grain",      name: "Grain",      th: "ธัญพืช",   cat: "raw",     type: "raw",     tier: 1, price: 0.05,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "ฟาร์มวัตถุดิบดิบ • +1%/Lv" },
+      { id: "iron",       name: "Iron",       th: "แร่เหล็ก", cat: "raw",     type: "raw",     tier: 1, price: 0.05,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "เหมืองวัตถุดิบดิบ • +1%/Lv" },
+      { id: "oil",        name: "Oil",        th: "น้ำมัน",   cat: "raw",     type: "raw",     tier: 1, price: 0.05,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "บ่อน้ำมันวัตถุดิบดิบ • +1%/Lv" },
+      { id: "timber",     name: "Timber",     th: "ไม้",      cat: "raw",     type: "raw",     tier: 1, price: 0.05,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "ป่าไม้วัตถุดิบดิบ • +1%/Lv" },
+      { id: "cotton",     name: "Cotton",     th: "ฝ้าย",     cat: "raw",     type: "raw",     tier: 1, price: 0.06,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "ไร่ฝ้ายวัตถุดิบดิบ • +1%/Lv" },
+      { id: "coal",       name: "Coal",       th: "ถ่านหิน",  cat: "raw",     type: "raw",     tier: 1, price: 0.06,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "เหมืองถ่านหินดิบ • +1%/Lv" },
+      { id: "copper",     name: "Copper",     th: "ทองแดง",   cat: "raw",     type: "raw",     tier: 1, price: 0.06,  inputPerUnit: 0,   inputId: null,    inputLabel: "—",        note: "เหมืองทองแดงดิบ • +1%/Lv" },
+      // Food T1-T5 (Verified grain recipes: 10/20/35/60/100)
+      { id: "food_t1",    name: "Food T1",    th: "อาหาร T1", cat: "food",    type: "factory", tier: 1, price: 0.45,  inputPerUnit: 10,  inputId: "grain", inputLabel: "10 Grain", note: "โรงงานอาหาร T1 • +2%/Lv" },
+      { id: "food_t2",    name: "Food T2",    th: "อาหาร T2", cat: "food",    type: "factory", tier: 2, price: 0.95,  inputPerUnit: 20,  inputId: "grain", inputLabel: "20 Grain", note: "โรงงานอาหาร T2 • ตัวคูณ ×0.80 • +2%/Lv" },
+      { id: "food_t3",    name: "Food T3",    th: "อาหาร T3", cat: "food",    type: "factory", tier: 3, price: 1.75,  inputPerUnit: 35,  inputId: "grain", inputLabel: "35 Grain", note: "โรงงานอาหาร T3 • ตัวคูณ ×0.65 • +2%/Lv" },
+      { id: "food_t4",    name: "Food T4",    th: "อาหาร T4", cat: "food",    type: "factory", tier: 4, price: 5.39,  inputPerUnit: 60,  inputId: "grain", inputLabel: "60 Grain", note: "รอบ 30 ธ.ค. T4 สูงกว่า T5 • ตัวคูณ ×0.50" },
+      { id: "food_t5",    name: "Food T5",    th: "อาหาร T5", cat: "food",    type: "factory", tier: 5, price: 4.83,  inputPerUnit: 100, inputId: "grain", inputLabel: "100 Grain",note: "โรงงานอาหาร T5 • ตัวคูณ ×0.40 • +2%/Lv" },
+      // Weapons T1-T5 (Verified iron recipes: 10/20/35/60/100)
+      { id: "weapons_t1", name: "Weapons T1", th: "อาวุธ T1", cat: "weapons", type: "factory", tier: 1, price: 0.55,  inputPerUnit: 10,  inputId: "iron",  inputLabel: "10 Iron",  note: "โรงงานอาวุธ T1 • +2%/Lv" },
+      { id: "weapons_t2", name: "Weapons T2", th: "อาวุธ T2", cat: "weapons", type: "factory", tier: 2, price: 1.08,  inputPerUnit: 20,  inputId: "iron",  inputLabel: "20 Iron",  note: "โรงงานอาวุธ T2 • ตัวคูณ ×0.80 • +2%/Lv" },
+      { id: "weapons_t3", name: "Weapons T3", th: "อาวุธ T3", cat: "weapons", type: "factory", tier: 3, price: 1.69,  inputPerUnit: 35,  inputId: "iron",  inputLabel: "35 Iron",  note: "โรงงานอาวุธ T3 • ตัวคูณ ×0.65 • +2%/Lv" },
+      { id: "weapons_t4", name: "Weapons T4", th: "อาวุธ T4", cat: "weapons", type: "factory", tier: 4, price: 3.42,  inputPerUnit: 60,  inputId: "iron",  inputLabel: "60 Iron",  note: "โรงงานอาวุธ T4 • ตัวคูณ ×0.50 • +2%/Lv" },
+      { id: "weapons_t5", name: "Weapons T5", th: "อาวุธ T5", cat: "weapons", type: "factory", tier: 5, price: 5.05,  inputPerUnit: 100, inputId: "iron",  inputLabel: "100 Iron", note: "โรงงานอาวุธ T5 • ตัวคูณ ×0.40 • +2%/Lv" },
+      // Tickets T1-T5 (Verified oil recipes: 25/50/90/150/250)
+      { id: "tickets_t1", name: "Tickets T1", th: "ตั๋ว T1",  cat: "tickets", type: "factory", tier: 1, price: 1.08,  inputPerUnit: 25,  inputId: "oil",   inputLabel: "25 Oil",   note: "โรงงานตั๋ว T1 • +2%/Lv" },
+      { id: "tickets_t2", name: "Tickets T2", th: "ตั๋ว T2",  cat: "tickets", type: "factory", tier: 2, price: 2.39,  inputPerUnit: 50,  inputId: "oil",   inputLabel: "50 Oil",   note: "โรงงานตั๋ว T2 • ตัวคูณ ×0.80 • +2%/Lv" },
+      { id: "tickets_t3", name: "Tickets T3", th: "ตั๋ว T3",  cat: "tickets", type: "factory", tier: 3, price: 5.44,  inputPerUnit: 90,  inputId: "oil",   inputLabel: "90 Oil",   note: "โรงงานตั๋ว T3 • ตัวคูณ ×0.65 • +2%/Lv" },
+      { id: "tickets_t4", name: "Tickets T4", th: "ตั๋ว T4",  cat: "tickets", type: "factory", tier: 4, price: 8.34,  inputPerUnit: 150, inputId: "oil",   inputLabel: "150 Oil",  note: "โรงงานตั๋ว T4 • ตัวคูณ ×0.50 • +2%/Lv" },
+      { id: "tickets_t5", name: "Tickets T5", th: "ตั๋ว T5",  cat: "tickets", type: "factory", tier: 5, price: 12.98, inputPerUnit: 250, inputId: "oil",   inputLabel: "250 Oil",  note: "โรงงานตั๋ว T5 • ตัวคูณ ×0.40 • +2%/Lv" },
+    ];
+
+    const CATEGORY_META = [
+      { key: "raw",     title: "วัตถุดิบดิบ (Raw Extraction)", badge: "+1%/Lv • ×0.9", gridCls: "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7" },
+      { key: "food",    title: "อาหาร (Food)",                  badge: "+2%/Lv",        gridCls: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
+      { key: "weapons", title: "อาวุธ (Weapons)",               badge: "+2%/Lv",        gridCls: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
+      { key: "tickets", title: "ตั๋วเดินทาง (Tickets)",         badge: "+2%/Lv",        gridCls: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" },
+    ];
+
+    let fxData = JSON.parse(JSON.stringify(DEFAULT_FX));
+    let worldPrices = {};
+    DEFAULT_COMPANIES.forEach(c => { worldPrices[c.id] = c.price; });
+    let lastUpdated = SNAPSHOT_TIME;
+    let fxUpdated = FX_SNAPSHOT_TIME;
+    let activeCompanyId = "copper";
+    let activeCategory = "all";
+    let barChart = null;
+    let lineChart = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add("opacity-0"), 2200);
+    }
+
+    function fmt(n, d = 2) {
+      if (!Number.isFinite(n)) return "∞";
+      return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function getCompany(id) {
+      return DEFAULT_COMPANIES.find(c => c.id === id) || DEFAULT_COMPANIES[0];
+    }
+
+    function tierBadgeStyle(tier, isRaw) {
+      if (isRaw) return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+      if (tier === 5) return "bg-amber-500/20 text-amber-300 border-amber-400/40";
+      if (tier === 4) return "bg-purple-500/15 text-purple-300 border-purple-400/30";
+      if (tier === 3) return "bg-cyan-500/15 text-cyan-300 border-cyan-400/30";
+      if (tier === 2) return "bg-emerald-500/15 text-emerald-300 border-emerald-400/30";
+      return "bg-slate-700/60 text-slate-200 border-slate-600/60";
+    }
+
+    function quickUnitStatusDot(c) {
+      if (c.type === "raw") return "bg-emerald-400";
+      const landed = (worldPrices[c.inputId] || 0) * 1.1; // assume 10% import tax for quick preview
+      const mat = c.inputPerUnit * landed;
+      const diff = worldPrices[c.id] - mat;
+      if (diff < -0.0001) return "bg-rose-400";
+      if (diff < worldPrices[c.id] * 0.12) return "bg-amber-400";
+      return "bg-emerald-400";
+    }
+
+    function renderCompanySections() {
+      const container = $("companySections");
+      container.innerHTML = "";
+
+      const catsToShow = activeCategory === "all"
+        ? CATEGORY_META
+        : CATEGORY_META.filter(m => m.key === activeCategory);
+
+      catsToShow.forEach(meta => {
+        const items = DEFAULT_COMPANIES.filter(c => c.cat === meta.key);
+        const section = document.createElement("div");
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between mb-1.5 px-0.5";
+        header.innerHTML = `
+          <span class="text-[11px] font-bold tracking-wide text-slate-300 uppercase">${meta.title}</span>
+          <span class="text-[10.5px] font-semibold text-slate-400 tabular-nums">${meta.badge}</span>
+        `;
+        section.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = `grid ${meta.gridCls} gap-2`;
+
+        items.forEach(c => {
+          const isActive = c.id === activeCompanyId;
+          const isRaw = c.type === "raw";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `co-card ${isActive ? "active" : ""}`;
+          btn.innerHTML = `
+            <div class="w-full flex items-center justify-between gap-1 mb-1">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0 ${quickUnitStatusDot(c)}"></span>
+                <span class="text-xs font-bold ${isActive ? "text-amber-300" : "text-slate-100"} truncate">${c.name}</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border shrink-0 ${tierBadgeStyle(c.tier, isRaw)}">
+                ${isRaw ? "RAW" : "T" + c.tier}
+              </span>
+            </div>
+            <div class="w-full flex items-baseline justify-between gap-1 tabular-nums">
+              <span class="text-[13px] font-extrabold ${isActive ? "text-white" : "text-amber-200"}">${fmt(worldPrices[c.id], 2)}g</span>
+              <span class="text-[10px] text-slate-400 truncate">${isRaw ? c.th : c.inputLabel}</span>
+            </div>
+          `;
+          btn.addEventListener("click", () => selectCompany(c.id, true));
+          grid.appendChild(btn);
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    function updateCompanyNote(c) {
+      $("companyNote").textContent = `${c.name} (${c.th}) — ${c.note}`;
+      const badge = c.type === "raw"
+        ? `ราคาตลาด ${fmt(worldPrices[c.id], 2)} g/ชิ้น`
+        : `สูตร ${c.inputLabel}/ชิ้น • Tier ×${fmt(TIER_MULT[c.tier], 2)} • ตลาด ${fmt(worldPrices[c.id], 2)} g`;
+      $("companyRecipeBadge").textContent = badge;
+    }
+
+    function selectCompany(id, autoFillWage = true) {
+      activeCompanyId = id;
+      const c = getCompany(id);
+      $("companyType").value = c.type;
+      $("companyTier").value = String(c.tier || 1);
+      $("sellPriceGold").value = Number(worldPrices[c.id]).toFixed(2);
+      $("inputPerUnit").value = c.inputPerUnit;
+      $("inputPriceGold").value = c.inputId ? Number(worldPrices[c.inputId]).toFixed(3) : "0.000";
+      $("importTaxPct").value = c.inputPerUnit > 0 ? 10 : 0;
+      $("useManualYield").checked = false;
+      syncDisabled();
+      updateCompanyNote(c);
+
+      if (autoFillWage) {
+        const s = readState();
+        const m = computeMetrics(s);
+        $("baseWage").value = Math.max(0, m.recWagePer10ECurr).toFixed(2);
+      }
+
+      renderCompanySections();
+      calculate();
+    }
+
+    function readState() {
+      return {
+        companyType: $("companyType").value,
+        companyTier: Math.max(1, Math.min(5, parseInt($("companyTier").value, 10) || 1)),
+        companyLevel: Math.max(1, Math.min(100, parseInt($("companyLevel").value, 10) || 1)),
+        sellPriceGold: Math.max(0, parseFloat($("sellPriceGold").value) || 0),
+        inputPerUnit: Math.max(0, parseFloat($("inputPerUnit").value) || 0),
+        inputPriceGold: Math.max(0, parseFloat($("inputPriceGold").value) || 0),
+        importTaxPct: Math.max(0, parseFloat($("importTaxPct").value) || 0),
+        exportTaxPct: Math.max(0, Math.min(99, parseFloat($("exportTaxPct").value) || 0)),
+        targetMarginPct: Math.max(0, Math.min(90, parseFloat($("targetMarginPct").value) || 0)),
+        isSelfWork: $("isSelfWork").checked,
+        currency: $("currency").value,
+        fxRate: Math.max(0.01, parseFloat($("fxRate").value) || 1),
+        baseWage: Math.max(0, parseFloat($("baseWage").value) || 0),
+        ecoBonusWage: Math.max(0, parseFloat($("ecoBonusWage").value) || 0),
+        employeeCount: Math.max(1, parseInt($("employeeCount").value, 10) || 1),
+        shiftEnergy: Math.max(10, parseFloat($("shiftEnergy").value) || 100),
+        workerLevel: Math.max(1, parseInt($("workerLevel").value, 10) || 1),
+        workerEdu: Math.max(0, parseFloat($("workerEdu").value) || 0),
+        workerEco: Math.max(0, parseFloat($("workerEco").value) || 0),
+        energySpentToday: Math.max(0, parseFloat($("energySpentToday").value) || 0),
+        isPremium: $("isPremium").checked,
+        depositBuffPct: Math.max(0, parseFloat($("depositBuffPct").value) || 0),
+        crownBuff: Math.max(1, parseFloat($("crownBuff").value) || 1),
+        workshopPct: Math.max(0, Math.min(10, parseFloat($("workshopPct").value) || 0)),
+        cityBuffPct: Math.max(0, parseFloat($("cityBuffPct").value) || 0),
+        isSocialism: $("isSocialism").checked,
+        isCapitalLost: $("isCapitalLost").checked,
+        useManualYield: $("useManualYield").checked,
+        yieldPer10E: Math.max(0, parseFloat($("yieldPer10E").value) || 0),
+      };
+    }
+
+    function syncDisabled() {
+      const self = $("isSelfWork").checked;
+      $("baseWage").disabled = self;
+      $("ecoBonusWage").disabled = self;
+      $("baseWage").classList.toggle("opacity-50", self);
+      $("ecoBonusWage").classList.toggle("opacity-50", self);
+
+      const manual = $("useManualYield").checked;
+      $("yieldPer10E").disabled = !manual;
+      $("yieldPer10E").classList.toggle("opacity-60", !manual);
+
+      const isRaw = $("companyType").value === "raw";
+      $("companyTier").disabled = isRaw;
+      $("companyTier").classList.toggle("opacity-50", isRaw);
+      $("depositFactoryNote").classList.toggle("hidden", isRaw);
+    }
+
+    function countedTotal(E, isPrem) {
+      const F = isPrem ? 12500 : 10000;
+      const K = isPrem ? 6250 : 5000;
+      if (E <= F) return Math.max(0, E);
+      return F + K * Math.log(1 + (E - F) / K);
+    }
+
+    function computeMetrics(s) {
+      const isRaw = s.companyType === "raw";
+
+      // 1. Worker stats multiplier (Barjavel Apps verified)
+      const b = 0.02 * s.workerEco + 0.015 * s.workerEdu + 0.005 * (s.workerLevel - 1);
+      const skillMult = 1 + (99 * b) / (99 + b);
+
+      // 2. Company Tier & Level multiplier (Barjavel Apps verified!)
+      //    Extraction site (Raw): 1 + 0.01 * (level - 1)
+      //    Factory: TierMult * (1 + 0.02 * (level - 1))
+      const tierMult = isRaw ? 1.0 : (TIER_MULT[s.companyTier] || 1.0);
+      const levelMult = isRaw ? (1 + 0.01 * (s.companyLevel - 1)) : (1 + 0.02 * (s.companyLevel - 1));
+      const companyMult = tierMult * levelMult;
+
+      // 3. Raw site yield penalty (×0.900)
+      const rawMult = isRaw ? 0.9 : 1.0;
+
+      // 4. Deposit bonus (Extraction site ONLY)
+      const depositMult = isRaw ? (1 + s.depositBuffPct / 100) : 1.0;
+
+      // 5. City / Country buffs
+      const cityMult =
+        s.crownBuff *
+        (1 + s.workshopPct / 100) *
+        (1 + s.cityBuffPct / 100) *
+        (s.isSocialism ? 1.15 : 1.0) *
+        (s.isCapitalLost ? 0.9 : 1.0);
+
+      const totalBuffMult = companyMult * depositMult * cityMult;
+
+      const effEnergyOne = Math.max(0, countedTotal(s.energySpentToday + s.shiftEnergy, s.isPremium) - countedTotal(s.energySpentToday, s.isPremium));
+      const autoYieldPer10E = 2 * skillMult * companyMult * depositMult * cityMult * rawMult;
+      const yieldPer10E = s.useManualYield ? Math.max(0, s.yieldPer10E) : autoYieldPer10E;
+
+      const unitsOne = (effEnergyOne / 10) * yieldPer10E;
+      const unitsTotal = unitsOne * s.employeeCount;
+
+      const landedInputGold = s.inputPriceGold * (1 + s.importTaxPct / 100);
+      const matPerUnitGold = s.inputPerUnit * landedInputGold;
+      const netSellGold = s.sellPriceGold * (1 - s.exportTaxPct / 100);
+      const marginPerUnitGold = netSellGold - matPerUnitGold;
+
+      const revenueGold = unitsTotal * netSellGold;
+      const materialCostGold = unitsTotal * matPerUnitGold;
+
+      const totalWagePer10ECurr = s.isSelfWork ? 0 : (s.baseWage + s.ecoBonusWage * s.workerEco);
+      const wageOneCurr = (effEnergyOne / 10) * totalWagePer10ECurr;
+      const wageTotalCurr = wageOneCurr * s.employeeCount;
+      const wageTotalGold = wageTotalCurr / s.fxRate;
+
+      const totalCostGold = materialCostGold + wageTotalGold;
+      const netProfitGold = revenueGold - totalCostGold;
+      const netProfitCurr = netProfitGold * s.fxRate;
+      const roiPct = totalCostGold > 0 ? (netProfitGold / totalCostGold) * 100 : (revenueGold > 0 ? Infinity : 0);
+
+      const beWagePer10ECurr = yieldPer10E * marginPerUnitGold * s.fxRate;
+      const recWagePer10ECurr = beWagePer10ECurr > 0 ? beWagePer10ECurr * (1 - s.targetMarginPct / 100) : 0;
+
+      // Minimum gross sell price (accounting for export tax!) to achieve targetMarginPct ROI at current cost
+      const costPerUnitGold = matPerUnitGold + (yieldPer10E > 0 ? (totalWagePer10ECurr / s.fxRate) / yieldPer10E : 0);
+      const requiredSellGold = (costPerUnitGold * (1 + s.targetMarginPct / 100)) / Math.max(0.01, 1 - s.exportTaxPct / 100);
+
+      const ceiling = isRaw ? s.companyLevel * 2000 : s.companyLevel * 3000;
+
+      return {
+        isRaw, skillMult, tierMult, levelMult, companyMult, rawMult, depositMult, cityMult, totalBuffMult,
+        effEnergyOne, yieldPer10E, autoYieldPer10E,
+        unitsTotal, landedInputGold, matPerUnitGold, netSellGold, marginPerUnitGold,
+        revenueGold, materialCostGold, totalWagePer10ECurr, wageOneCurr, wageTotalCurr, wageTotalGold,
+        totalCostGold, netProfitGold, netProfitCurr, roiPct,
+        beWagePer10ECurr, recWagePer10ECurr, requiredSellGold, ceiling,
+      };
+    }
+
+    function renderTables(activeCurr) {
+      const fxBody = $("fxTableBody");
+      fxBody.innerHTML = "";
+      for (const [code, info] of Object.entries(fxData)) {
+        const tr = document.createElement("tr");
+        tr.className = "fx-row " + (code === activeCurr ? "active" : "");
+        tr.innerHTML = `
+          <td class="py-1.5 pr-2 font-bold ${code === activeCurr ? "text-amber-300" : "text-slate-200"}">${code}</td>
+          <td class="py-1.5 px-2 text-right text-emerald-300 font-semibold">${fmt(info.buy, 2)}</td>
+          <td class="py-1.5 px-2 text-right text-slate-300">${fmt(info.sale, 2)}</td>
+          <td class="py-1.5 pl-2 text-right text-slate-400">${info.gap}</td>
+        `;
+        tr.addEventListener("click", () => {
+          $("currency").value = code;
+          $("fxRate").value = info.buy.toFixed(2);
+          calculate();
+          showToast(`เปลี่ยนสกุลเงินเป็น ${code}`);
+        });
+        fxBody.appendChild(tr);
+      }
+
+      const mktBody = $("marketTableBody");
+      mktBody.innerHTML = "";
+      DEFAULT_COMPANIES.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.className = "fx-row " + (c.id === activeCompanyId ? "active" : "");
+        tr.innerHTML = `
+          <td class="py-1.5 pr-2 font-medium ${c.id === activeCompanyId ? "text-amber-300" : "text-slate-200"}">${c.name}</td>
+          <td class="py-1.5 px-2 text-right text-amber-200 font-semibold">${fmt(worldPrices[c.id], 2)}</td>
+          <td class="py-1.5 px-2 text-right text-slate-400">${c.inputLabel}</td>
+          <td class="py-1.5 pl-2 text-right text-slate-300">${c.type === "raw" ? "Raw" : "×" + fmt(TIER_MULT[c.tier], 2)}</td>
+        `;
+        tr.addEventListener("click", () => {
+          selectCompany(c.id, true);
+          showToast(`โหลดบริษัท ${c.name}`);
+        });
+        mktBody.appendChild(tr);
+      });
+    }
+
+    function updateCharts(s, m) {
+      if (!$("proPanel").open) return;
+
+      const barData = [Number(m.revenueGold.toFixed(3)), Number(m.materialCostGold.toFixed(3)), Number(m.wageTotalGold.toFixed(3))];
+      if (!barChart) {
+        barChart = new Chart($("barChart").getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: ["รายได้สุทธิ", "ค่าวัตถุดิบ", "ค่าแรงรวม"],
+            datasets: [{
+              data: barData,
+              backgroundColor: ["rgba(16,185,129,0.75)", "rgba(245,158,11,0.75)", "rgba(244,63,94,0.75)"],
+              borderColor: ["#10b981", "#f59e0b", "#f43f5e"],
+              borderWidth: 1, borderRadius: 8,
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: "#cbd5e1", font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.12)" } },
+            }
+          }
+        });
+      } else {
+        barChart.data.datasets[0].data = barData;
+        barChart.update("none");
+      }
+
+      const maxWage = Math.max(10, Math.abs(m.beWagePer10ECurr) * 1.6, m.totalWagePer10ECurr * 1.4, 20);
+      const labels = [], profits = [], zeros = [];
+      for (let i = 0; i <= 10; i++) {
+        const w = (maxWage / 10) * i;
+        const wGold = ((m.effEnergyOne / 10) * w * s.employeeCount) / s.fxRate;
+        labels.push(w.toFixed(1));
+        profits.push(Number((m.revenueGold - m.materialCostGold - wGold).toFixed(3)));
+        zeros.push(0);
+      }
+      if (!lineChart) {
+        lineChart = new Chart($("lineChart").getContext("2d"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              { label: "กำไร (g)", data: profits, borderColor: "#eab308", backgroundColor: "rgba(234,179,8,0.12)", fill: true, tension: 0.15, pointRadius: 2.5 },
+              { label: "คุ้มทุน", data: zeros, borderColor: "rgba(148,163,184,0.5)", borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, fill: false }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: `${s.currency}/10E`, color: "#94a3b8", font: { size: 10 } }, ticks: { color: "#cbd5e1", font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.12)" } },
+            }
+          }
+        });
+      } else {
+        lineChart.data.labels = labels;
+        lineChart.data.datasets[0].data = profits;
+        lineChart.data.datasets[1].data = zeros;
+        lineChart.options.scales.x.title.text = `${s.currency}/10E`;
+        lineChart.update("none");
+      }
+    }
+
+    function calculate() {
+      const s = readState();
+      if (!s.useManualYield) {
+        const tmp = computeMetrics(s);
+        $("yieldPer10E").value = tmp.autoYieldPer10E.toFixed(2);
+      }
+      const m = computeMetrics(s);
+      const c = getCompany(activeCompanyId);
+      const mktPrice = worldPrices[c.id] || s.sellPriceGold;
+
+      $("snapshotLabel").textContent = lastUpdated;
+      $("fxUpdatedLabel").textContent = fxUpdated;
+      const curFxObj = fxData[s.currency] || { buy: s.fxRate, sale: s.fxRate };
+      $("fxLiveBadge").textContent = `1 ทอง = ${fmt(s.fxRate, 2)} ${s.currency}`;
+      $("fxLiveSpread").textContent = `(ขายทอง ${fmt(curFxObj.buy, 2)} / ซื้อทอง ${fmt(curFxObj.sale, 2)})`;
+      $("taxImpactHint").textContent = `นำเข้า ${fmt(s.importTaxPct, 0)}% • ส่งออก ${fmt(s.exportTaxPct, 0)}%`;
+      document.querySelectorAll("[data-imptax]").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.imptax) === s.importTaxPct);
+      });
+      document.querySelectorAll("[data-exptax]").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.exptax) === s.exportTaxPct);
+      });
+      $("marginValLabel").textContent = `${s.targetMarginPct}%`;
+      $("energyBadge").textContent = `${fmt(s.shiftEnergy, 0)} หน่วย`;
+      $("depositValLabel").textContent = `+${fmt(s.depositBuffPct, 0)}%`;
+      $("empCountLabel").textContent = s.employeeCount;
+
+      const lvPct = Math.round((m.levelMult - 1) * 100);
+      $("lvBonusBadge").textContent = `ผลผลิต +${lvPct}% (×${fmt(m.levelMult, 2)})`;
+      $("lvRuleHint").textContent = m.isRaw
+        ? `เหมือง Raw: +1% ต่อเลเวล (Lv.${s.companyLevel} = ×${fmt(m.levelMult, 2)})`
+        : `โรงงาน T${s.companyTier}: +2% ต่อเลเวล (×${fmt(m.tierMult, 2)} × ${fmt(m.levelMult, 2)} = ×${fmt(m.companyMult, 2)})`;
+
+      // Sync quick buttons highlight
+      document.querySelectorAll("[data-energy]").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.energy) === s.shiftEnergy);
+      });
+      document.querySelectorAll("[data-dep]").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.dep) === s.depositBuffPct);
+      });
+
+      // Multiplier breakdown pills
+      const pills = [
+        `ฐาน <b>2.0</b>`,
+        `สกิล <b>×${fmt(m.skillMult, 2)}</b>`,
+        `Lv.${s.companyLevel}${m.isRaw ? "" : "/T" + s.companyTier} <b class="text-emerald-300">×${fmt(m.companyMult, 2)}</b>`,
+      ];
+      if (m.isRaw) {
+        pills.push(`Raw <b>×0.90</b>`);
+        if (m.depositMult > 1) pills.push(`แหล่งแร่ <b class="text-emerald-300">×${fmt(m.depositMult, 2)}</b>`);
+      }
+      if (Math.abs(m.cityMult - 1) > 0.001) {
+        pills.push(`เมือง/ประเทศ <b class="${m.cityMult >= 1 ? "text-emerald-300" : "text-rose-300"}">×${fmt(m.cityMult, 2)}</b>`);
+      }
+      $("multBreakdown").innerHTML = pills.map(p => `<span class="mult-pill">${p}</span>`).join("");
+
+      // Payout preview for 100E vs 200E vs total employees
+      $("pay100").textContent = `${fmt(m.totalWagePer10ECurr * 10, 2)} ${s.currency}`;
+      $("pay200").textContent = `${fmt(m.totalWagePer10ECurr * 20, 2)} ${s.currency}`;
+      $("payTotalEmp").textContent = `${fmt(m.wageTotalCurr, 2)} ${s.currency}`;
+
+      // Required sell price vs World Market Alert (export-tax adjusted)
+      $("reqSellGold").textContent = `${fmt(m.requiredSellGold, 3)} g`;
+      $("mktSellGold").textContent = `${fmt(mktPrice, 2)} g`;
+      const alertBox = $("priceAlert");
+      if (m.requiredSellGold > mktPrice + 0.0005) {
+        alertBox.classList.remove("hidden");
+        alertBox.innerHTML = `<b>แจ้งเตือนขายไม่ออก:</b> หากต้องการกำไร <b>${s.targetMarginPct}%</b> ที่ค่าแรงและต้นทุนนี้ คุณต้องตั้งขายอย่างน้อย <b>${fmt(m.requiredSellGold, 3)} g/ชิ้น</b> ซึ่ง <b>สูงกว่าราคาตลาดโลก (${fmt(mktPrice, 2)} g)</b> อยู่ +${fmt(m.requiredSellGold - mktPrice, 3)} g — แนะนำลดเป้ากำไร อัปเลเวลบริษัท หรือกดปุ่ม <b>ตั้งค่าแรงแนะนำอัตโนมัติ</b> ครับ`;
+      } else {
+        alertBox.classList.add("hidden");
+      }
+
+      // Verdict Banner
+      const vCard = $("verdictCard");
+      const badge = $("statusBadge");
+      const advice = $("verdictAdvice");
+      const sub = $("statusSub");
+      if (m.marginPerUnitGold < -0.0001) {
+        vCard.className = "rounded-2xl p-4 md:p-5 mb-4 verdict-loss transition-all";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40";
+        badge.textContent = "อย่าเปิด — ขาดทุนตั้งแต่ยังไม่จ่ายค่าแรง";
+        advice.textContent = `ราคาขายสุทธิ (${fmt(m.netSellGold, 3)} g) ต่ำกว่าค่าวัตถุดิบ (${fmt(m.matPerUnitGold, 3)} g) ต่อชิ้น`;
+        sub.textContent = "ต้องหาวัตถุดิบถูกลงหรือขายแพงกว่าตลาด";
+      } else if (m.netProfitGold > 0.0001 && (!Number.isFinite(m.roiPct) || m.roiPct >= 10)) {
+        vCard.className = "rounded-2xl p-4 md:p-5 mb-4 verdict-profit transition-all";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40";
+        badge.textContent = "คุ้ม — เปิดบริษัทได้";
+        advice.textContent = s.isSelfWork
+          ? `ทำเองได้กำไรสุทธิ +${fmt(m.netProfitGold, 2)} g จากสินค้า ${fmt(m.unitsTotal, 1)} ชิ้น`
+          : `ตั้งค่าแรงไม่เกิน ${fmt(m.beWagePer10ECurr, 2)} ${s.currency}/10E จะไม่ขาดทุน (ตอนนี้กำไร +${fmt(m.netProfitGold, 2)} g)`;
+        sub.textContent = `ROI ${Number.isFinite(m.roiPct) ? "+" + fmt(m.roiPct, 1) + "%" : "∞"}`;
+      } else if (m.netProfitGold > 0.0001) {
+        vCard.className = "rounded-2xl p-4 md:p-5 mb-4 verdict-warn transition-all";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40";
+        badge.textContent = "กำไรบาง — ระวังราคาขยับ";
+        advice.textContent = `กำไร +${fmt(m.netProfitGold, 2)} g/กะ แนะนำลดค่าแรงลงแถว ${fmt(m.recWagePer10ECurr, 2)} ${s.currency}/10E`;
+        sub.textContent = `ROI +${fmt(m.roiPct, 1)}%`;
+      } else {
+        vCard.className = "rounded-2xl p-4 md:p-5 mb-4 verdict-loss transition-all";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40";
+        badge.textContent = "ขาดทุน — ค่าแรงสูงเกินไป";
+        advice.textContent = `ลดค่าแรงให้ต่ำกว่า ${fmt(Math.max(0, m.beWagePer10ECurr), 2)} ${s.currency}/10E (แนะนำ ${fmt(Math.max(0, m.recWagePer10ECurr), 2)} ${s.currency}/10E)`;
+        sub.textContent = `ROI ${fmt(m.roiPct, 1)}%`;
+      }
+
+      if (!s.isSelfWork && s.ecoBonusWage > 0) {
+        $("ecoWarning").classList.remove("hidden");
+        $("warnEcoVal").textContent = s.workerEco;
+        $("warnExtraWage").textContent = fmt(s.ecoBonusWage * s.workerEco, 2);
+        $("warnCurr").textContent = s.currency;
+      } else {
+        $("ecoWarning").classList.add("hidden");
+      }
+
+      // KPIs & Strip
+      $("kpiNetGold").textContent = `${m.netProfitGold >= 0 ? "+" : ""}${fmt(m.netProfitGold, 2)} g`;
+      $("kpiNetGold").className = `text-base md:text-lg font-extrabold mt-0.5 ${m.netProfitGold > 0 ? "text-emerald-300" : m.netProfitGold < 0 ? "text-rose-300" : "text-amber-300"}`;
+      $("kpiNetCurr").textContent = `${m.netProfitCurr >= 0 ? "+" : ""}${fmt(m.netProfitCurr, 1)} ${s.currency}`;
+      $("kpiBeWage").textContent = m.beWagePer10ECurr > 0 ? fmt(m.beWagePer10ECurr, 2) : "0.00";
+      $("kpiBeUnit").textContent = `${s.currency}/10E`;
+      $("kpiRecWage").textContent = m.recWagePer10ECurr > 0 ? fmt(m.recWagePer10ECurr, 2) : "0.00";
+      $("kpiRecNote").textContent = `เป้า ${s.targetMarginPct}%`;
+
+      $("kpiCeiling").textContent = m.ceiling.toLocaleString("en-US");
+      $("yieldReadout").textContent = `${fmt(m.yieldPer10E, 2)} ชิ้น`;
+
+      $("bdRev").textContent = `${fmt(m.revenueGold, 2)} g`;
+      $("bdUnits").textContent = `ผลิตได้ ${fmt(m.unitsTotal, 1)} ชิ้น`;
+      $("bdMat").textContent = `${fmt(m.materialCostGold, 2)} g`;
+      $("bdMatUnit").textContent = `${fmt(m.matPerUnitGold, 3)} g/ชิ้น`;
+      $("bdWage").textContent = `${fmt(m.wageTotalGold, 2)} g`;
+      $("bdWageCurr").textContent = `${fmt(m.wageTotalCurr, 1)} ${s.currency}`;
+      $("kpiRoi").textContent = Number.isFinite(m.roiPct) ? `${m.roiPct >= 0 ? "+" : ""}${fmt(m.roiPct, 1)}%` : "∞";
+      $("kpiRoi").className = `text-base font-extrabold mt-0.5 ${m.netProfitGold > 0 ? "text-emerald-300" : m.netProfitGold < 0 ? "text-rose-300" : "text-amber-300"}`;
+      $("bdMarginUnit").textContent = `ส่วนต่าง ${m.marginPerUnitGold >= 0 ? "+" : ""}${fmt(m.marginPerUnitGold, 3)} g/ชิ้น`;
+
+      $("metaSkill").textContent = `${fmt(m.skillMult, 2)}×`;
+      $("metaEffE").textContent = `${fmt(m.effEnergyOne, 0)} E`;
+
+      renderTables(s.currency);
+      updateCharts(s, m);
+      saveAll(s);
+      window.__last = { s, m, c };
+    }
+
+    function saveAll(s) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ s, fxData, worldPrices, lastUpdated, fxUpdated, activeCompanyId }));
+      } catch (_) {}
+    }
+
+    function loadAll() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return null;
+    }
+
+    // Modal editors
+    function openPriceModal() {
+      const fxWrap = $("modalFxInputs");
+      fxWrap.innerHTML = "";
+      for (const [code, info] of Object.entries(fxData)) {
+        fxWrap.innerHTML += `
+          <div class="grid grid-cols-3 gap-1.5 items-center text-xs">
+            <span class="font-bold text-amber-300">${code}</span>
+            <input data-fx-buy="${code}" type="number" step="0.01" class="inp inp-sm tabular-nums" value="${info.buy}" title="ขายทองได้" />
+            <input data-fx-sale="${code}" type="number" step="0.01" class="inp inp-sm tabular-nums" value="${info.sale}" title="ซื้อทอง" />
+          </div>`;
+      }
+      const pWrap = $("modalPriceInputs");
+      pWrap.innerHTML = "";
+      DEFAULT_COMPANIES.forEach(c => {
+        pWrap.innerHTML += `
+          <label class="flex items-center justify-between gap-1 text-[11px] bg-slate-900/70 px-2 py-1 rounded-lg border border-slate-800">
+            <span class="truncate text-slate-300">${c.name}</span>
+            <input data-price-id="${c.id}" type="number" step="0.01" class="w-16 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-right text-amber-200 tabular-nums" value="${worldPrices[c.id]}" />
+          </label>`;
+      });
+      $("priceModal").classList.remove("hidden");
+    }
+
+    // Bind events
+    const ALL_INPUT_IDS = [
+      "companyType","companyTier","companyLevel","sellPriceGold","inputPerUnit","inputPriceGold",
+      "importTaxPct","exportTaxPct","targetMarginPct","isSelfWork","currency","fxRate",
+      "baseWage","ecoBonusWage","employeeCount","shiftEnergy","workerLevel","workerEdu",
+      "workerEco","energySpentToday","isPremium","depositBuffPct","crownBuff","workshopPct",
+      "cityBuffPct","isSocialism","isCapitalLost","useManualYield","yieldPer10E"
+    ];
+    ALL_INPUT_IDS.forEach(id => {
+      const el = $(id);
+      const evt = el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input";
+      el.addEventListener(evt, () => {
+        if (id === "isSelfWork" || id === "useManualYield" || id === "companyType") syncDisabled();
+        if (id === "currency" && fxData[el.value]) $("fxRate").value = fxData[el.value].buy.toFixed(2);
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("[data-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll("[data-cat]").forEach(b => b.classList.toggle("active", b === btn));
+        renderCompanySections();
+      });
+    });
+
+    document.querySelectorAll("[data-energy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("shiftEnergy").value = btn.dataset.energy;
+        calculate();
+      });
+    });
+
+    document.querySelectorAll("[data-dep]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("depositBuffPct").value = btn.dataset.dep;
+        calculate();
+      });
+    });
+
+    $("btnLvMinus").addEventListener("click", () => {
+      $("companyLevel").value = Math.max(1, (parseInt($("companyLevel").value, 10) || 1) - 1);
+      calculate();
+    });
+    $("btnLvPlus").addEventListener("click", () => {
+      $("companyLevel").value = Math.min(100, (parseInt($("companyLevel").value, 10) || 1) + 1);
+      calculate();
+    });
+
+    $("btnApplyRecWage").addEventListener("click", () => {
+      const m = computeMetrics(readState());
+      $("isSelfWork").checked = false;
+      syncDisabled();
+      $("baseWage").value = Math.max(0, m.recWagePer10ECurr).toFixed(2);
+      calculate();
+      showToast("ตั้งค่าแรงแนะนำให้อัตโนมัติแล้ว");
+    });
+
+    $("btnFxBuy").addEventListener("click", () => { $("fxRate").value = fxData[$("currency").value].buy.toFixed(2); calculate(); });
+    $("btnFxSale").addEventListener("click", () => { $("fxRate").value = fxData[$("currency").value].sale.toFixed(2); calculate(); });
+    $("btnFxMint").addEventListener("click", () => { $("fxRate").value = "10.00"; calculate(); });
+
+    $("proPanel").addEventListener("toggle", () => { if ($("proPanel").open) setTimeout(calculate, 60); });
+
+    $("btnOpenPrices").addEventListener("click", openPriceModal);
+    $("btnQuickEditFx").addEventListener("click", openPriceModal);
+    document.querySelectorAll("[data-imptax]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("importTaxPct").value = btn.dataset.imptax;
+        calculate();
+      });
+    });
+    document.querySelectorAll("[data-exptax]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("exportTaxPct").value = btn.dataset.exptax;
+        calculate();
+      });
+    });
+    $("btnClosePrices").addEventListener("click", () => $("priceModal").classList.add("hidden"));
+    $("btnRestoreSnapshot").addEventListener("click", () => {
+      fxData = JSON.parse(JSON.stringify(DEFAULT_FX));
+      DEFAULT_COMPANIES.forEach(c => { worldPrices[c.id] = c.price; });
+      lastUpdated = SNAPSHOT_TIME;
+      fxUpdated = FX_SNAPSHOT_TIME;
+      openPriceModal();
+      renderCompanySections();
+      calculate();
+      showToast("คืนค่าราคาล่าสุด 30 ธ.ค. แล้ว");
+    });
+    $("btnSavePrices").addEventListener("click", () => {
+      document.querySelectorAll("[data-fx-buy]").forEach(inp => {
+        const code = inp.dataset.fxBuy;
+        fxData[code].buy = Math.max(0.01, parseFloat(inp.value) || fxData[code].buy);
+      });
+      document.querySelectorAll("[data-fx-sale]").forEach(inp => {
+        const code = inp.dataset.fxSale;
+        fxData[code].sale = Math.max(0.01, parseFloat(inp.value) || fxData[code].sale);
+      });
+      document.querySelectorAll("[data-price-id]").forEach(inp => {
+        worldPrices[inp.dataset.priceId] = Math.max(0, parseFloat(inp.value) || 0);
+      });
+      const now = new Date();
+      const stamp = `อัปเดตเอง ${now.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })} ${now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น.`;
+      lastUpdated = stamp;
+      fxUpdated = stamp;
+      $("fxRate").value = fxData[$("currency").value].buy.toFixed(2);
+      const curC = getCompany(activeCompanyId);
+      $("sellPriceGold").value = Number(worldPrices[activeCompanyId]).toFixed(2);
+      if (curC.inputId) $("inputPriceGold").value = Number(worldPrices[curC.inputId]).toFixed(3);
+      updateCompanyNote(curC);
+      $("priceModal").classList.add("hidden");
+      renderCompanySections();
+      calculate();
+      showToast("บันทึกราคาใหม่และคำนวณให้แล้ว");
+    });
+
+    $("btnReset").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      fxData = JSON.parse(JSON.stringify(DEFAULT_FX));
+      DEFAULT_COMPANIES.forEach(c => { worldPrices[c.id] = c.price; });
+      lastUpdated = SNAPSHOT_TIME;
+      fxUpdated = FX_SNAPSHOT_TIME;
+      $("companyLevel").value = 1;
+      $("depositBuffPct").value = 0;
+      $("cityBuffPct").value = 0;
+      $("workshopPct").value = 0;
+      $("crownBuff").value = "1.0";
+      $("isSocialism").checked = false;
+      $("isCapitalLost").checked = false;
+      $("employeeCount").value = 1;
+      $("shiftEnergy").value = 100;
+      $("targetMarginPct").value = 25;
+      $("currency").value = "ASI";
+      $("fxRate").value = fxData.ASI.buy.toFixed(2);
+      selectCompany("copper", true);
+      showToast("รีเซ็ตค่าเริ่มต้นแล้ว");
+    });
+
+    $("btnCopySummary").addEventListener("click", () => {
+      const { s, m, c } = window.__last || {};
+      if (!s || !m) return;
+      const text = [
+        `สรุปบริษัท ${c.name} (Lv.${s.companyLevel}${m.isRaw ? ", Raw" : ", T" + s.companyTier})`,
+        `ตัวคูณผลผลิต: สกิล ×${fmt(m.skillMult, 2)} • บริษัท ×${fmt(m.companyMult, 2)} • ยอดผลิต ${fmt(m.yieldPer10E, 2)} ชิ้น/10E`,
+        `พนักงาน ${s.employeeCount} คน × ${fmt(s.shiftEnergy, 0)}E | 100E = ${fmt(m.totalWagePer10ECurr * 10, 2)} ${s.currency} | 200E = ${fmt(m.totalWagePer10ECurr * 20, 2)} ${s.currency}`,
+        `เรท ${s.currency}: 1g = ${fmt(s.fxRate, 2)} | ภาษีนำเข้า ${fmt(s.importTaxPct, 0)}% / ส่งออก ${fmt(s.exportTaxPct, 0)}%`,
+        `รายได้ ${fmt(m.revenueGold, 2)} g | วัตถุดิบ ${fmt(m.materialCostGold, 2)} g | ค่าแรงรวม ${fmt(m.wageTotalGold, 2)} g`,
+        `กำไรสุทธิ ${fmt(m.netProfitGold, 2)} g (${Number.isFinite(m.roiPct) ? fmt(m.roiPct, 1) + "%" : "∞"})`,
+        `ค่าแรงคุ้มทุน ${fmt(Math.max(0, m.beWagePer10ECurr), 2)} ${s.currency}/10E | แนะนำ (${s.targetMarginPct}%) ${fmt(Math.max(0, m.recWagePer10ECurr), 2)} ${s.currency}/10E`,
+      ].join("\n");
+      const fallback = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("คัดลอกผลสรุปแล้ว");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("คัดลอกผลสรุปแล้ว")).catch(fallback);
+      } else fallback();
+    });
+
+    // Auto-fetch ./market.json when hosted on Netlify/GitHub (fails silently in standalone preview)
+    async function loadMarketJson(manual = false) {
+      const pill = $("syncStatusPill");
+      if (manual && pill) pill.textContent = "กำลังตรวจสอบ...";
+      try {
+        const res = await fetch(`./market.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("not found");
+        const data = await res.json();
+        if (data.fx && typeof data.fx === "object") {
+          Object.keys(data.fx).forEach(code => {
+            if (fxData[code]) fxData[code] = { ...fxData[code], ...data.fx[code] };
+          });
+        }
+        if (data.prices && typeof data.prices === "object") {
+          Object.keys(data.prices).forEach(id => {
+            const val = Number(data.prices[id]);
+            if (Number.isFinite(val) && val >= 0) worldPrices[id] = val;
+          });
+        }
+        if (data.pricesUpdated) lastUpdated = data.pricesUpdated;
+        if (data.fxUpdated) fxUpdated = data.fxUpdated;
+
+        const curCode = $("currency").value;
+        if (fxData[curCode]) $("fxRate").value = Number(fxData[curCode].buy).toFixed(2);
+        const curC = getCompany(activeCompanyId);
+        $("sellPriceGold").value = Number(worldPrices[activeCompanyId]).toFixed(2);
+        if (curC.inputId) $("inputPriceGold").value = Number(worldPrices[curC.inputId]).toFixed(3);
+        updateCompanyNote(curC);
+        renderCompanySections();
+        calculate();
+        if (pill) {
+          pill.textContent = "ซิงก์ market.json แล้ว";
+          pill.className = "px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]";
+        }
+        if (manual) showToast("อัปเดตข้อมูลจาก market.json แล้ว");
+      } catch (_) {
+        if (pill) {
+          pill.textContent = "ใช้ราคาล่าสุดในเครื่อง";
+          pill.className = "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]";
+        }
+        if (manual) showToast("ยังไม่พบไฟล์ market.json บนเซิร์ฟเวอร์นี้");
+      }
+    }
+
+    $("btnRefreshMarket").addEventListener("click", () => loadMarketJson(true));
+
+    $("btnExportJson").addEventListener("click", () => {
+      const payload = {
+        fxUpdated,
+        pricesUpdated: lastUpdated,
+        fx: fxData,
+        prices: worldPrices,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "market.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("ดาวน์โหลด market.json แล้ว");
+    });
+
+    $("inputImportJson").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          if (data.fx) {
+            Object.keys(data.fx).forEach(code => {
+              if (fxData[code]) fxData[code] = { ...fxData[code], ...data.fx[code] };
+            });
+          }
+          if (data.prices) {
+            Object.keys(data.prices).forEach(id => {
+              const val = Number(data.prices[id]);
+              if (Number.isFinite(val) && val >= 0) worldPrices[id] = val;
+            });
+          }
+          const now = new Date();
+          const stamp = `นำเข้าเอง ${now.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })} ${now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น.`;
+          lastUpdated = data.pricesUpdated || stamp;
+          fxUpdated = data.fxUpdated || stamp;
+          openPriceModal();
+          renderCompanySections();
+          calculate();
+          showToast("นำเข้า market.json เรียบร้อย");
+        } catch (_) {
+          showToast("ไฟล์ JSON ไม่ถูกต้อง");
+        }
+        ev.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Init
+    const saved = loadAll();
+    if (saved && saved.s) {
+      if (saved.fxData) fxData = saved.fxData;
+      if (saved.worldPrices) worldPrices = saved.worldPrices;
+      if (saved.lastUpdated) lastUpdated = saved.lastUpdated;
+      if (saved.fxUpdated) fxUpdated = saved.fxUpdated;
+      if (saved.activeCompanyId) activeCompanyId = saved.activeCompanyId;
+      for (const id of ALL_INPUT_IDS) {
+        if (saved.s[id] === undefined) continue;
+        const el = $(id);
+        if (el.type === "checkbox") el.checked = Boolean(saved.s[id]);
+        else el.value = saved.s[id];
+      }
+      syncDisabled();
+      updateCompanyNote(getCompany(activeCompanyId));
+      renderCompanySections();
+      calculate();
+    } else {
+      selectCompany("copper", true);
+    }
+    loadMarketJson(false);
+  </script>
+</body>
+</html>
